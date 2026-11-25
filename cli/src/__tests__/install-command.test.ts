@@ -219,6 +219,9 @@ describe("managed install commands", () => {
     const runCommand = createGitCheckoutRunCommand(sha, true);
     await expect(installGitPayload("paperclipai/paperclip", sha, runCommand, resolveInstallStorePaths()))
       .resolves.toMatchObject({ version: "0.3.1", reused: false });
+    const stagedPacks = runCommand.mock.calls.filter(([file, args]) => file === "npm" && args[0] === "pack" && String(args[1]).includes("workspace-package-"));
+    expect(stagedPacks.length).toBeGreaterThan(0);
+    for (const [, args] of stagedPacks) expect(args).toContain("--ignore-scripts");
   });
 
   it("resolves the complete server workspace dependency closure in dependency order", () => {
